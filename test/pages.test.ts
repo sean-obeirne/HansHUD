@@ -82,12 +82,20 @@ test('overview', () => {
 
 test('next level: highest % progress first', () => {
   const l = render(nextLevelPage(data()))
+  assert.match(l[0], /^Next level +12m ago/) // data age in the header
   assert.match(l[1], /^Agility 72 +3,410 +●●●●●●●●●○ +9\d%$/)
   assert.equal(l.length, 4)
+  // Up to 8 skills (fills the screen), highest % first.
+  const many = data()
+  for (const [i, k] of ['cooking', 'fishing', 'mining', 'hunter', 'thieving', 'farming', 'smithing', 'crafting', 'fletching'].entries())
+    many.stats!.skills[k] = { level: 60, xp: 273_742 + i * 1000, ranked: true }
+  const m = render(nextLevelPage(many))
+  assert.equal(m.length, 9)
+  assert.match(m[1], /^Agility 72/)
   has(render(nextLevelPage(data({ stats: parseHiscores(fixture('hiscores-main.json')) }))), /All skills 99/)
   // Lynx Titan is 200M everywhere: maxed even with virtual levels.
   has(render(nextLevelPage(data({ stats: parseHiscores(fixture('hiscores-main.json')) }, { virtualLevels: true }))), /Every skill is maxed/)
-  assert.equal(render(nextLevelPage(data({}, { virtualLevels: true }))).length, 4)
+  assert.equal(render(nextLevelPage(data({}, { virtualLevels: true }))).length, 9) // 99s count toward 100+
 })
 
 test('overview includes this week\'s top skills and bosses', () => {

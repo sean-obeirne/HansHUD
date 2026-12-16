@@ -17,7 +17,9 @@ import { MAX_LINES, TEXT_WIDTH } from './layout.ts'
 const MIN = 60_000
 const HOUR = 60 * MIN
 const PLAYER: Policy = { ttlMs: 10 * MIN, retryMs: 5 * MIN, maxRetryMs: 40 * MIN, minIntervalMs: 1 * MIN }
-const HISCORES: Policy = { ...PLAYER, minIntervalMs: 10 * MIN } // hiscores only change on logout
+// Auto-polls every 10 min (hiscores only change on logout); a tap may re-check after 2 min
+// (the proxy caches hiscores for 2 min too).
+const HISCORES: Policy = { ...PLAYER, minIntervalMs: 2 * MIN }
 const PRICES: Policy = { ttlMs: 5 * MIN, retryMs: 2 * MIN, maxRetryMs: 20 * MIN, minIntervalMs: 1 * MIN }
 const HISTORY: Policy = { ttlMs: 6 * HOUR, retryMs: 10 * MIN, maxRetryMs: HOUR, minIntervalMs: 5 * MIN }
 const WOM_UPDATE_MS = HOUR

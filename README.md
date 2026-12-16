@@ -22,7 +22,7 @@ Updated just now
 | Page (default order) | Shows | Tap | Long press |
 |---|---|---|---|
 | Overview | RSN, total level, combat, XP today and this week, EHP/EHB, this week's top 3 skills by XP and top 3 bosses by KC (WOM), data age (`(old)` after 6 h, `via WOM` when it comes from Wise Old Man) | refresh | |
-| Next level | The 3 skills with the highest % progress: XP left and a `●●●●●●●○○○` bar | refresh | |
+| Next level | Up to 8 skills, highest % progress first: XP left and a `●●●●●●●○○○` bar. The header shows the data age: hiscores only change when you **log out**, so the % won't move while you're logged in | refresh | |
 | Slayer task | The task, your kill location, travel and notes from [src/data/slayer.ts](src/data/slayer.ts), and kills left | −1 kill | undo |
 | GE watchlist | Up to 5 items: price (K/M/B) and ▲/▼ % against the 24h average | cycles list → item 1 history → item 2 → … → list | |
 | ↳ item card | Price now, 1 week, 1 month and 6 months ago, each with % change | | |
@@ -58,7 +58,7 @@ server/                    proxy (hiscores + slim prices), systemd unit
 
 | Data | Source | While open | Errors |
 |---|---|---|---|
-| Stats | proxy → Jagex hiscores (direct as a fallback), else WOM's latest snapshot. The fresher of the two is shown. | 10 min (floor 10 min even when tapped) | backoff 5 → 40 min |
+| Stats | proxy → Jagex hiscores (direct as a fallback), else WOM's latest snapshot. The fresher of the two is shown. | 10 min (a tap can re-check after 2 min) | backoff 5 → 40 min |
 | WOM update | `POST /players/NAME`, which makes WOM pull fresh hiscores and starts tracking new players | at most once an hour (persisted) | ignored |
 | WOM gains / player | `gained?period=day|week`, `players/NAME` | 10 min, and straight after a WOM update | backoff 5 → 40 min |
 | Prices | proxy `/prices` (live mid price + 24h average), else Wiki `/latest?id=` per item (no %) | 5 min, only while the GE page is shown | backoff 2 → 20 min |

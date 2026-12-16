@@ -7,6 +7,8 @@ import { X, type PageData, type PageView, type Row } from './types.ts'
 
 const HOUR = 3600_000
 export const STATS_OLD_MS = 6 * HOUR
+/** Fill the screen: header + 8 rows. */
+export const NEXT_LEVEL_ROWS = 8
 const GAINS_MAX_AGE_MS = 24 * HOUR // older gains are hidden rather than shown as "today"
 
 /** Shared empty-state for player pages; undefined when there is data to show. */
@@ -72,10 +74,13 @@ export function nextLevelPage(d: PageData): PageView {
     .map(([skill, s]) => ({ skill, p: progress(s.xp, virtual) }))
     .filter(c => c.p.next !== undefined)
     .sort((a, b) => b.p.fraction - a.p.fraction || a.p.xpLeft - b.p.xpLeft)
-    .slice(0, 3)
-  if (!cands.length) return { title, rows: [virtual ? 'Every skill is maxed' : 'All skills 99'] }
+    .slice(0, NEXT_LEVEL_ROWS)
+  // Hiscores only change on logout, so always show how old the numbers are.
+  const status = d.statsAt !== undefined ? age(Math.max(0, d.now - d.statsAt)) : undefined
+  if (!cands.length) return { title, status, rows: [virtual ? 'Every skill is maxed' : 'All skills 99'] }
   return {
     title,
+    status,
     rows: cands.map(({ skill, p }) => [
       { text: `${skillLabel(skill)} ${p.next}`, x: X.A },
       { text: compact(p.xpLeft), x: X.B, align: 'r' },
