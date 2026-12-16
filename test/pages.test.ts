@@ -125,14 +125,13 @@ test('GE list and history card', () => {
   has(render(gePage(data())), /Add items on the phone/)
 })
 
-test('slayer page shows your location for the task', () => {
-  const slayer = { task: 'Gargoyles', total: 180, left: 143, taps: [] }
+test('slayer page shows the task and your location for it (no kill count)', () => {
+  const slayer = { task: 'Gargoyles' }
   const l = render(slayerPage(data({ slayer }, { slayerSpots: { Gargoyles: 'Slayer Tower basement' } })))
   assert.match(l[0], /^Slayer: Gargoyles/)
   assert.equal(l[1], 'Slayer Tower basement')
-  assert.match(l[2], /^143 left +of 180$/)
+  assert.equal(l.length, 2)
   has(render(slayerPage(data({ slayer }))), /No location set/)
-  has(render(slayerPage(data({ slayer: { task: 'Custom', total: 5, left: 0, taps: [] } }))), /Task complete/)
   has(render(slayerPage(data())), /Set a task/)
 })
 

@@ -23,13 +23,13 @@ Updated just now
 |---|---|---|---|
 | Overview | RSN, total level, combat, XP today and this week, EHP/EHB, this week's top 3 skills by XP and top 3 bosses by KC (WOM), data age (`(old)` after 6 h, `via WOM` when it comes from Wise Old Man) | refresh | |
 | Next level | Up to 8 skills, highest % progress first: XP left and a `●●●●●●●○○○` bar. The header shows the data age: hiscores only change when you **log out**, so the % won't move while you're logged in | refresh | |
-| Slayer task | The task, your kill location for it (set on the phone), and kills left | −1 kill | undo |
+| Slayer task | The task and your kill location for it (both set on the phone) | | |
 | GE watchlist | Up to 5 items: price (K/M/B) and ▲/▼ % against the 24h average | cycles list → item 1 history → item 2 → … → list | |
 | ↳ item card | Price now, 1 week, 1 month and 6 months ago, each with % change | | |
 
 **Setup:** everything is set on the phone, in the plugin's own page inside the Even app. That includes the RSN (default SudoNymph), account type (Auto uses WOM's account type), virtual levels, proxy URL, which pages are on and their order, watchlist search (which shows price history), the Slayer task, and **your kill location for every task**. Settings are stored in bridge storage.
 
-**Slayer locations:** the settings page lists every task Duradel/Kuradal (43) and Mortimer (29) can assign, most frequent first with each task's chance (OSRS Wiki task weights, in [src/data/slayer.ts](src/data/slayer.ts)). Type your kill location next to each one. When you get a task, pick it under **Slayer task** and enter the amount; the glasses then show your location for it.
+**Slayer locations:** the settings page lists every task Duradel/Kuradal (43) and Mortimer (29) can assign, most frequent first with each task's chance (OSRS Wiki task weights, in [src/data/slayer.ts](src/data/slayer.ts)). Type your kill location next to each one. When you get a task, pick it under **Slayer task**; the glasses then show your location for it.
 
 ## Design
 

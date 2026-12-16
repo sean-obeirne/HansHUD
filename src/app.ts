@@ -25,7 +25,7 @@ function seedDemo(store: AppStore) {
     slayerSpots: { Gargoyles: 'Slayer Tower basement' },
     watchlist: [{ id: 20997, name: 'Twisted bow' }, { id: 4151, name: 'Abyssal whip' }, { id: 257, name: 'Ranarr weed' }, { id: 561, name: 'Nature rune' }, { id: 12934, name: "Zulrah's scales" }],
   }))
-  store.set('slayer', { task: 'Gargoyles', total: 180, left: 143, taps: [] })
+  store.set('slayer', { task: 'Gargoyles' })
   store.set('page', 'overview')
 }
 
@@ -55,7 +55,6 @@ export async function boot(bridge: EvenAppBridge, inEvenApp = true): Promise<boo
     if (is(OsEventTypeList.DOUBLE_CLICK_EVENT)) void display.exit()
     else if (is(OsEventTypeList.SCROLL_BOTTOM_EVENT)) hud.next()
     else if (is(OsEventTypeList.SCROLL_TOP_EVENT)) hud.prev()
-    else if (is(OsEventTypeList.LONG_PRESS_EVENT)) hud.longPress()
     else if (is(OsEventTypeList.CLICK_EVENT)) hud.tap()
     else if (sys === OsEventTypeList.FOREGROUND_ENTER_EVENT) {
       onGlasses = true
@@ -96,10 +95,9 @@ export async function bootBrowser() {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') hud.next()
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') hud.prev()
     else if (e.key === ' ' || e.key === 'Enter') hud.tap()
-    else if (e.key === 'l') hud.longPress()
     else return
     e.preventDefault()
   })
   await hud.start()
-  setStatus('Browser preview (no Even bridge). Keys: arrows = swipe, space = tap, L = long press')
+  setStatus('Browser preview (no Even bridge). Keys: arrows = swipe, space = tap')
 }

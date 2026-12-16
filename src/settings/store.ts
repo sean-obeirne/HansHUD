@@ -14,7 +14,7 @@ export interface AppData {
 type Part = keyof AppData
 
 const validSlayer = (s: any): s is SlayerTask =>
-  s && typeof s.task === 'string' && Number.isInteger(s.total) && Number.isInteger(s.left) && Array.isArray(s.taps)
+  s && typeof s.task === 'string' && s.task.length > 0
 
 /**
  * Shared state for the HUD (glasses taps) and the settings page (phone),
@@ -43,7 +43,7 @@ export class AppStore {
     const [settings, slayer, page] = await Promise.all(Object.values(KEYS).map(get))
     this.data = {
       settings: normalizeSettings(settings),
-      slayer: validSlayer(slayer) ? slayer : undefined,
+      slayer: validSlayer(slayer) ? { task: slayer.task } : undefined,
       page: typeof page === 'string' ? page : undefined,
     }
   }

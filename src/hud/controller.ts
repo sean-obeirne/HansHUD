@@ -7,7 +7,6 @@ import { Resource, type KeyValueStore, type Policy } from '../providers/cache.ts
 import { fetchHiscores, type AccountType } from '../providers/hiscores.ts'
 import { fetchHistory, fetchPrices, type ItemPrice, type PriceHistory } from '../providers/prices.ts'
 import type { Stats } from '../providers/stats.ts'
-import { kill, undoKill } from '../providers/slayer.ts'
 import { fetchWomGains, fetchWomPlayer, requestWomUpdate, type Gains, type WomPlayer } from '../providers/wom.ts'
 import type { AppStore } from '../settings/store.ts'
 import { composePage, pageIndicator } from './compose.ts'
@@ -315,12 +314,7 @@ export class Controller {
     const id = this.currentPage()
     const { store } = this.d
     const now = Date.now()
-    if (id === 'slayer') {
-      if (!store.data.slayer) return
-      if (store.data.slayer.left <= 0) return this.showFlash('done')
-      store.set('slayer', kill(store.data.slayer, now))
-      return this.showFlash('-1')
-    }
+    if (id === 'slayer') return // nothing to refresh: task and location come from the phone
     if (id === 'ge') {
       const n = store.data.settings.watchlist.length
       if (!n) return
@@ -337,14 +331,5 @@ export class Controller {
       n => (n ? ((this.flash = undefined), this.render()) : this.showFlash('up to date')),
       () => ((this.flash = undefined), this.render()),
     )
-  }
-
-  /** Long press: undo a kill on the Slayer page. */
-  longPress() {
-    const { store } = this.d
-    if (this.currentPage() === 'slayer' && store.data.slayer) {
-      store.set('slayer', undoKill(store.data.slayer))
-      this.showFlash('undo')
-    }
   }
 }

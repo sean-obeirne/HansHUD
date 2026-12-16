@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { nextAttemptAt, Resource, type Policy } from '../src/providers/cache.ts'
-import { kill, undoKill, type SlayerTask } from '../src/providers/slayer.ts'
 
 const M = 60_000
 const P: Policy = { ttlMs: 10 * M, retryMs: 5 * M, maxRetryMs: 40 * M, minIntervalMs: 1 * M }
@@ -57,16 +56,4 @@ test('Resource: fetch, persist, reload, scope change, backoff', async () => {
   assert.equal(r.due(t + 5 * M), true)
   r.setScope('new name')
   assert.equal(r.value, undefined)
-})
-
-test('slayer countdown', () => {
-  let s: SlayerTask = { task: 'Gargoyles', total: 2, left: 2, taps: [] }
-  s = kill(s, 1)
-  s = kill(s, 2)
-  assert.equal(s.left, 0)
-  assert.equal(kill(s, 3), s)
-  s = undoKill(s)
-  assert.equal(s.left, 1)
-  s = undoKill(undoKill(s))
-  assert.equal(s.left, 2)
 })

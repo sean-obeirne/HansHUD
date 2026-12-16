@@ -60,11 +60,9 @@ export function mountSettings(store: AppStore, kv: KeyValueStore) {
 </section>
 
 <section><h2>Slayer task</h2>
-  ${slayer ? `<div class="item"><span class="grow"><b>${esc(slayer.task)}</b>: ${slayer.left} left of ${slayer.total}</span>
-    <button data-act="slayer-minus">−1</button><button data-act="slayer-plus">+1</button><button data-act="slayer-clear">Clear</button></div>` : ''}
-  <div class="item"><select id="stask" class="grow"><option value="">Pick a task...</option>${([['Duradel / Kuradal', DURADEL_TASKS], ['Mortimer', MORTIMER_TASKS]] as const).map(([g, list]) => `<optgroup label="${g}">${list.map(({ task: t }) => `<option value="${esc(t)}">${esc(t)}${s.slayerSpots[t] ? '' : ' (no location)'}</option>`).join('')}</optgroup>`).join('')}</select><input id="samt" type="number" min="1" placeholder="Amount" class="num2"><button data-act="slayer-set">Set</button></div>
+  ${slayer ? `<div class="item"><span class="grow"><b>${esc(slayer.task)}</b></span><button data-act="slayer-clear">Clear</button></div>` : ''}
+  <div class="item"><select id="stask" class="grow" data-act="slayer-pick"><option value="">${slayer ? 'Change task...' : 'Pick your task...'}</option>${([['Duradel / Kuradal', DURADEL_TASKS], ['Mortimer', MORTIMER_TASKS]] as const).map(([g, list]) => `<optgroup label="${g}">${list.map(({ task: t }) => `<option value="${esc(t)}">${esc(t)}${s.slayerSpots[t] ? '' : ' (no location)'}</option>`).join('')}</optgroup>`).join('')}</select></div>
   ${slayer ? `<p class="hint">Location: ${esc(s.slayerSpots[slayer.task] ?? 'not set, add it below')}</p>` : ''}
-  <p class="hint">Glasses: tap = −1 kill, long press = undo.</p>
 </section>
 
 <section><h2>Slayer locations</h2>
@@ -110,7 +108,6 @@ export function mountSettings(store: AppStore, kv: KeyValueStore) {
     renderPicked()
   }
 
-  const num = (sel: string) => Number(($(sel) as HTMLInputElement)?.value)
   const swap = <T,>(xs: T[], i: number, j: number) => {
     const a = [...xs]
     ;[a[i], a[j]] = [a[j], a[i]]
@@ -137,20 +134,6 @@ export function mountSettings(store: AppStore, kv: KeyValueStore) {
         query = ''
         picked = undefined
         return render()
-      case 'slayer-set': {
-        const task = (($('#stask') as unknown as HTMLSelectElement)?.value ?? '').trim()
-        const amt = Math.floor(num('#samt'))
-        if (!task || !(amt > 0)) return
-        return store.set('slayer', { task, total: amt, left: amt, taps: [] })
-      }
-      case 'slayer-minus': {
-        const sl = store.data.slayer
-        return sl && store.set('slayer', { ...sl, left: Math.max(0, sl.left - 1) })
-      }
-      case 'slayer-plus': {
-        const sl = store.data.slayer
-        return sl && store.set('slayer', { ...sl, left: Math.min(sl.total, sl.left + 1) })
-      }
       case 'slayer-clear': return store.set('slayer', undefined)
     }
   })
@@ -158,6 +141,7 @@ export function mountSettings(store: AppStore, kv: KeyValueStore) {
   root.addEventListener('change', e => {
     const t = e.target as HTMLInputElement
     switch (t.dataset.act ?? t.id) {
+      case 'slayer-pick': return t.value && store.set('slayer', { task: t.value })
       case 'spot': {
         const task = t.dataset.task!
         const v = t.value.trim()
