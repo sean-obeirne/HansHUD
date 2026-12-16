@@ -1,0 +1,12 @@
+[Unit]
+Description=HansHUD OSRS proxy (hiscores + slim GE prices)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/home/sean/code/projects/runescape-g2/repos/HansHUD
+ExecStart=/home/sean/.local/node/bin/node server/main.ts
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,22 @@
+{
+  "package_id": "com.hanshud.osrshud",
+  "edition": "202601",
+  "name": "HansHUD",
+  "version": "0.1.0",
+  "min_app_version": "2.5.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Fetches OSRS hiscores, Wise Old Man XP gains, and OSRS Wiki GE prices, via your own proxy when reachable.",
+      "whitelist": [
+        "https://secure.runescape.com",
+        "https://api.wiseoldman.net",
+        "https://prices.runescape.wiki",
+        "https://obelisk.tail94e4d1.ts.net:14443"
+      ]
+    }
+  ],
+  "supported_languages": ["en"]
+}
