@@ -22,23 +22,27 @@ function seedDemo(store: AppStore) {
   store.update(s => ({
     ...s,
     rsn: DEFAULT_RSN,
+    slayerSpots: { Gargoyles: 'Slayer Tower basement' },
     watchlist: [{ id: 20997, name: 'Twisted bow' }, { id: 4151, name: 'Abyssal whip' }, { id: 257, name: 'Ranarr weed' }, { id: 561, name: 'Nature rune' }, { id: 12934, name: "Zulrah's scales" }],
   }))
   store.set('slayer', { task: 'Gargoyles', total: 180, left: 143, taps: [] })
   store.set('page', 'overview')
 }
 
-export async function boot(bridge: EvenAppBridge) {
+/** Returns false when there is no glasses host (plain browser): the caller falls back to preview mode. */
+export async function boot(bridge: EvenAppBridge, inEvenApp = true): Promise<boolean> {
+  const display = new HudDisplay(bridge)
+  const ok = await display.create()
+  if (!ok && !inEvenApp) return false
   const store = new AppStore(bridge)
   await store.load()
   seedDemo(store)
-  const display = new HudDisplay(bridge)
-  const ok = await display.create()
-  if (!ok) setStatus('Failed to create glasses page')
-
   const hud = new Controller({ display, store, kv: bridge, onStatus: setStatus })
   mountSettings(store, bridge)
-  if (!ok) return
+  if (!ok) {
+    setStatus('Failed to create glasses page')
+    return true
+  }
 
   let onGlasses = true // false after FOREGROUND_EXIT until FOREGROUND_ENTER
 
@@ -70,6 +74,7 @@ export async function boot(bridge: EvenAppBridge) {
 
   await hud.start()
   setStatus('Running')
+  return true
 }
 
 /** Plain browser (no Even app): localStorage + an on-page preview of the glasses text. */
