@@ -5,7 +5,6 @@ import { composePage, composeRow, pageIndicator, type PageView } from '../src/hu
 import { MAX_LINES, TEXT_WIDTH } from '../src/hud/layout.ts'
 import { xpForLevel } from '../src/osrs/xp.ts'
 import { gePage } from '../src/pages/ge.ts'
-import { slayerPage } from '../src/pages/misc.ts'
 import { nextLevelPage, overviewPage } from '../src/pages/player.ts'
 import type { PageData } from '../src/pages/types.ts'
 import { parseHiscores } from '../src/providers/hiscores.ts'
@@ -125,42 +124,16 @@ test('GE list and history card', () => {
   has(render(gePage(data())), /Add items on the phone/)
 })
 
-test('slayer page shows the task and your location for it (no kill count)', () => {
-  const slayer = { task: 'Gargoyles' }
-  const l = render(slayerPage(data({ slayer }, { slayerSpots: { Gargoyles: 'Slayer Tower basement' } })))
-  assert.match(l[0], /^Slayer: Gargoyles/)
-  assert.equal(l[1], 'Slayer Tower basement')
-  assert.equal(l.length, 2)
-  has(render(slayerPage(data({ slayer }))), /No location set/)
-  has(render(slayerPage(data())), /Set a task/)
-})
-
 test('defaults: SudoNymph, GE watchlist is the last page', () => {
   const d = defaultSettings()
   assert.equal(d.rsn, 'SudoNymph')
-  assert.deepEqual(d.pages.map(p => p.kind), ['overview', 'next', 'slayer', 'ge'])
+  assert.deepEqual(d.pages.map(p => p.kind), ['overview', 'next', 'ge'])
 })
 
 test('a page layout saved by an older build resets to the default order', () => {
-  const s = normalizeSettings({ pages: [{ kind: 'ge', enabled: true }, { kind: 'timers', enabled: true }, { kind: 'slayer', enabled: false }] })
-  assert.deepEqual(s.pages.map(p => p.kind), ['overview', 'next', 'slayer', 'ge'])
+  const s = normalizeSettings({ pages: [{ kind: 'ge', enabled: true }, { kind: 'timers', enabled: true }, { kind: 'next', enabled: false }] })
+  assert.deepEqual(s.pages.map(p => p.kind), ['overview', 'next', 'ge'])
   assert.ok(s.pages.every(p => p.enabled))
-})
-
-test('slayer task lists and saved locations', async () => {
-  const { DURADEL_TASKS, MORTIMER_TASKS, SLAYER_TASKS, taskChance } = await import('../src/data/slayer.ts')
-  assert.equal(DURADEL_TASKS.length, 43)
-  assert.equal(MORTIMER_TASKS.length, 29)
-  assert.equal(SLAYER_TASKS.length, 55)
-  const names = (l: readonly { task: string }[]) => l.map(t => t.task)
-  for (const t of ['Bosses', 'Metal dragons', 'Frost dragons', 'TzHaar']) assert.ok(names(DURADEL_TASKS).includes(t), t)
-  for (const t of ['Venators', 'Hydras', 'Rockslugs', 'Cockatrice', 'Gargoyles']) assert.ok(names(MORTIMER_TASKS).includes(t), t)
-  // Most frequent first (Wiki task weight).
-  for (const l of [DURADEL_TASKS, MORTIMER_TASKS]) for (let i = 1; i < l.length; i++) assert.ok(l[i - 1].weight >= l[i].weight)
-  assert.equal(DURADEL_TASKS[0].task, 'Metal dragons')
-  assert.ok(Math.abs(taskChance(DURADEL_TASKS, 'Metal dragons') - 14 / 327) < 1e-9)
-  const s = normalizeSettings({ slayerSpots: { Gargoyles: '  Slayer Tower  ', Hydras: '', Bad: 5 } })
-  assert.deepEqual(s.slayerSpots, { Gargoyles: 'Slayer Tower' })
 })
 
 test('settings normalization drops junk and keeps every page once', () => {
@@ -169,6 +142,6 @@ test('settings normalization drops junk and keeps every page once', () => {
   assert.equal(s.accountType, 'auto')
   assert.equal(s.pages[0].kind, 'ge')
   assert.equal(s.pages[0].enabled, false)
-  assert.equal(s.pages.length, 4)
+  assert.equal(s.pages.length, 3)
   assert.equal(s.watchlist.length, 1)
 })

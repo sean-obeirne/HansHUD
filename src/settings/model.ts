@@ -1,11 +1,10 @@
 import { ACCOUNT_TYPES, type AccountType } from '../providers/hiscores.ts'
 
-export type PageKind = 'overview' | 'next' | 'slayer' | 'ge'
+export type PageKind = 'overview' | 'next' | 'ge'
 
 export const PAGE_LABELS: Record<PageKind, string> = {
   overview: 'Overview (+ this week)',
   next: 'Next level',
-  slayer: 'Slayer task',
   ge: 'GE watchlist',
 }
 
@@ -22,15 +21,12 @@ export interface Settings {
   proxyUrl: string
   watchlist: WatchItem[]
   pages: { kind: PageKind; enabled: boolean }[]
-  /** Your kill location per Slayer task, typed on the phone. */
-  slayerSpots: Record<string, string>
 }
 
 export const MAX_WATCH = 5
-export const MAX_SPOT = 80
 export const DEFAULT_PROXY = 'https://obelisk.tail94e4d1.ts.net:14443'
 export const DEFAULT_RSN = 'SudoNymph'
-const ALL_PAGES: PageKind[] = ['overview', 'next', 'slayer', 'ge']
+const ALL_PAGES: PageKind[] = ['overview', 'next', 'ge']
 
 export function defaultSettings(): Settings {
   return {
@@ -40,7 +36,6 @@ export function defaultSettings(): Settings {
     proxyUrl: DEFAULT_PROXY,
     watchlist: [],
     pages: ALL_PAGES.map(kind => ({ kind, enabled: true })),
-    slayerSpots: {},
   }
 }
 
@@ -66,10 +61,5 @@ export function normalizeSettings(raw: unknown): Settings {
       .filter(w => Number.isInteger(w?.id) && typeof w?.name === 'string')
       .slice(0, MAX_WATCH),
     pages,
-    slayerSpots: Object.fromEntries(
-      Object.entries(r.slayerSpots && typeof r.slayerSpots === 'object' ? r.slayerSpots : {})
-        .filter(([k, v]) => typeof v === 'string' && v.trim() && k.length <= 40)
-        .map(([k, v]) => [k, (v as string).trim().slice(0, MAX_SPOT)]),
-    ),
   }
 }

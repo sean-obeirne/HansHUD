@@ -1,23 +1,12 @@
-import { DURADEL_TASKS, MORTIMER_TASKS, taskChance, type SlayerAssignment } from '../data/slayer.ts'
 import { compact, pctChange } from '../osrs/format.ts'
 import { Resource, type KeyValueStore } from '../providers/cache.ts'
 import { ACCOUNT_TYPES } from '../providers/hiscores.ts'
 import { fetchHistory, fetchMapping, fetchPrices, searchItems, type MappingItem } from '../providers/prices.ts'
-import { MAX_SPOT, MAX_WATCH, PAGE_LABELS, validRsn } from './model.ts'
+import { MAX_WATCH, PAGE_LABELS, validRsn } from './model.ts'
 import type { AppStore } from './store.ts'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const TYPE_LABELS: Record<string, string> = { auto: 'Auto (from WOM)', main: 'Main', ironman: 'Ironman', hardcore: 'Hardcore ironman', ultimate: 'Ultimate ironman' }
-
-const pct = (list: readonly SlayerAssignment[], task: string) => `${(taskChance(list, task) * 100).toFixed(1)}%`
-
-/** One master's tasks, most frequent first, each with a location field. */
-function spotGroup(title: string, list: readonly SlayerAssignment[], spots: Record<string, string>): string {
-  const set = list.filter(a => spots[a.task]).length
-  return `<details><summary><b>${title}</b> <small>${set}/${list.length} set · most frequent first</small></summary>
-    ${list.map(({ task: t }) => `<label class="spot">${esc(t)} <small>${pct(list, t)}</small><input data-act="spot" data-task="${esc(t)}" value="${esc(spots[t] ?? '')}" maxlength="${MAX_SPOT}" placeholder="e.g. Catacombs of Kourend" autocomplete="off"></label>`).join('')}
-  </details>`
-}
 
 /** Phone-side settings page (the Even app shows the plugin's WebView). */
 export function mountSettings(store: AppStore, kv: KeyValueStore) {
@@ -37,7 +26,7 @@ export function mountSettings(store: AppStore, kv: KeyValueStore) {
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector(sel) as T
 
   function render() {
-    const { settings: s, slayer } = store.data
+    const { settings: s } = store.data
     root.innerHTML = `
 <section><h2>Player</h2>
   <label>RSN <input id="rsn" value="${esc(s.rsn)}" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -57,18 +46,6 @@ export function mountSettings(store: AppStore, kv: KeyValueStore) {
   <input id="search" placeholder="Search items..." value="${esc(query)}" autocomplete="off" spellcheck="false">
   <div id="results"></div>
   <div id="picked"></div>
-</section>
-
-<section><h2>Slayer task</h2>
-  ${slayer ? `<div class="item"><span class="grow"><b>${esc(slayer.task)}</b></span><button data-act="slayer-clear">Clear</button></div>` : ''}
-  <div class="item"><select id="stask" class="grow" data-act="slayer-pick"><option value="">${slayer ? 'Change task...' : 'Pick your task...'}</option>${([['Duradel / Kuradal', DURADEL_TASKS], ['Mortimer', MORTIMER_TASKS]] as const).map(([g, list]) => `<optgroup label="${g}">${list.map(({ task: t }) => `<option value="${esc(t)}">${esc(t)}${s.slayerSpots[t] ? '' : ' (no location)'}</option>`).join('')}</optgroup>`).join('')}</select></div>
-  ${slayer ? `<p class="hint">Location: ${esc(s.slayerSpots[slayer.task] ?? 'not set, add it below')}</p>` : ''}
-</section>
-
-<section><h2>Slayer locations</h2>
-  <p class="hint">Where you kill each task. Shown on the glasses' Slayer page. Tasks both masters assign share one location.</p>
-  ${spotGroup('Duradel / Kuradal', DURADEL_TASKS, s.slayerSpots)}
-  ${spotGroup('Mortimer', MORTIMER_TASKS, s.slayerSpots)}
 </section>`
     renderResults()
     renderPicked()
@@ -134,24 +111,12 @@ export function mountSettings(store: AppStore, kv: KeyValueStore) {
         query = ''
         picked = undefined
         return render()
-      case 'slayer-clear': return store.set('slayer', undefined)
     }
   })
 
   root.addEventListener('change', e => {
     const t = e.target as HTMLInputElement
     switch (t.dataset.act ?? t.id) {
-      case 'slayer-pick': return t.value && store.set('slayer', { task: t.value })
-      case 'spot': {
-        const task = t.dataset.task!
-        const v = t.value.trim()
-        return store.update(x => {
-          const spots = { ...x.slayerSpots }
-          if (v) spots[task] = v
-          else delete spots[task]
-          return { ...x, slayerSpots: spots }
-        })
-      }
       case 'rsn':
         if (t.value.trim() && !validRsn(t.value)) return alert('RSN: 1-12 letters, numbers, spaces, - or _')
         return store.update(x => ({ ...x, rsn: t.value.trim() }))

@@ -1,6 +1,6 @@
 # HansHUD
 
-An Old School RuneScape HUD for Even Realities G2 glasses. It shows your stats and this week's gains, the skills closest to their next level, your Slayer task, and GE prices with history. OSRS only. The default account is **SudoNymph** (change it in settings).
+An Old School RuneScape HUD for Even Realities G2 glasses. It shows your stats and this week's gains, the skills closest to their next level, and GE prices with history. OSRS only. The default account is **SudoNymph** (change it in settings).
 
 Built as an **Even Hub Plugin** (Vite + TypeScript, `@evenrealities/even_hub_sdk` 0.0.16, the latest on npm as of Dec 2026). It's based on MyBoard's bridge startup, lifecycle handling, flicker-free display wrapper and pretext layout.
 
@@ -9,7 +9,7 @@ Built as an **Even Hub Plugin** (Vite + TypeScript, `@evenrealities/even_hub_sdk
 Swipe to change pages. Tap runs the page's action. Double tap exits through the system dialog. This is SudoNymph's live Overview, rendered on 2026-12-15:
 
 ```
-SudoNymph                                         ●○○○
+SudoNymph                                          ●○○
 Total          2,331      Combat                   126
 Today       +380K xp      Week               +2.59M xp
 EHP              791      EHB                      183
@@ -19,17 +19,14 @@ Hitpoints      +568K      Zilyana                  +53
 Updated just now
 ```
 
-| Page (default order) | Shows | Tap | Long press |
-|---|---|---|---|
-| Overview | RSN, total level, combat, XP today and this week, EHP/EHB, this week's top 3 skills by XP and top 3 bosses by KC (WOM), data age (`(old)` after 6 h, `via WOM` when it comes from Wise Old Man) | refresh | |
-| Next level | Up to 8 skills, highest % progress first: XP left and a `●●●●●●●○○○` bar. The header shows the data age: hiscores only change when you **log out**, so the % won't move while you're logged in | refresh | |
-| Slayer task | The task and your kill location for it (both set on the phone) | | |
-| GE watchlist | Up to 5 items: price (K/M/B) and ▲/▼ % against the 24h average | cycles list → item 1 history → item 2 → … → list | |
-| ↳ item card | Price now, 1 week, 1 month and 6 months ago, each with % change | | |
+| Page (default order) | Shows | Tap |
+|---|---|---|
+| Overview | RSN, total level, combat, XP today and this week, EHP/EHB, this week's top 3 skills by XP and top 3 bosses by KC (WOM), data age (`(old)` after 6 h, `via WOM` when it comes from Wise Old Man) | refresh |
+| Next level | Up to 8 skills, highest % progress first: XP left and a `●●●●●●●○○○` bar. The header shows the data age: hiscores only change when you **log out**, so the % won't move while you're logged in | refresh |
+| GE watchlist | Up to 5 items: price (K/M/B) and ▲/▼ % against the 24h average | cycles list → item 1 history → item 2 → … → list |
+| ↳ item card | Price now, 1 week, 1 month and 6 months ago, each with % change | |
 
-**Setup:** everything is set on the phone, in the plugin's own page inside the Even app. That includes the RSN (default SudoNymph), account type (Auto uses WOM's account type), virtual levels, proxy URL, which pages are on and their order, watchlist search (which shows price history), the Slayer task, and **your kill location for every task**. Settings are stored in bridge storage.
-
-**Slayer locations:** the settings page lists every task Duradel/Kuradal (43) and Mortimer (29) can assign, most frequent first with each task's chance (OSRS Wiki task weights, in [src/data/slayer.ts](src/data/slayer.ts)). Type your kill location next to each one. When you get a task, pick it under **Slayer task**; the glasses then show your location for it.
+**Setup:** everything is set on the phone, in the plugin's own page inside the Even app. That includes the RSN (default SudoNymph), account type (Auto uses WOM's account type), virtual levels, proxy URL, which pages are on and their order, watchlist search (which shows price history). Settings are stored in bridge storage.
 
 ## Design
 
@@ -42,9 +39,8 @@ src/
   hud/display.ts           serialized, flicker-free textContainerUpgrade; skips unchanged text
   pages/*.ts               pure: data → rows of text
   osrs/*.ts                XP table (1–126), combat formula, K/M/B, %, durations, names
-  providers/*.ts           hiscores, WOM, prices, Slayer task; cache.ts = TTL + backoff + storage
+  providers/*.ts           hiscores, WOM, prices; cache.ts = TTL + backoff + storage
   settings/*.ts            settings model, shared store, phone UI
-  data/slayer.ts           your Slayer locations
 server/                    proxy (hiscores + slim prices), systemd unit
 ```
 
@@ -100,8 +96,8 @@ npm run proxy        # proxy in the foreground (the systemd service already runs
 npm run pack         # → hanshud.ehpk
 ```
 
-- **Demo data:** open `http://localhost:5173/?demo=1` (dev only) to reseed demo data on every launch: RSN SudoNymph, 5 GE items and a Slayer task. For the simulator: `npx evenhub-simulator 'http://localhost:5173/?demo=1'`.
-- **Plain browser preview:** in a plain browser (no Even bridge), the page shows a text preview of the glasses screen above the settings. Arrows = swipe, space = tap, L = long press.
+- **Demo data:** open `http://localhost:5173/?demo=1` (dev only) to reseed demo data on every launch: RSN SudoNymph and 5 GE items. For the simulator: `npx evenhub-simulator 'http://localhost:5173/?demo=1'`.
+- **Plain browser preview:** in a plain browser (no Even bridge), the page shows a text preview of the glasses screen above the settings. Arrows = swipe, space = tap.
 - **Simulator automation:** `--automation-port 9898`, then `POST /api/input {"action":"down"|"up"|"click"|"long_press"}` and `GET /api/screenshot/glasses`.
 - **Simulator input:** the mouse wheel and clicks over the simulator window are real swipes and taps, and a double click opens the exit dialog.
 
@@ -129,14 +125,13 @@ Over Tailscale: `npm run dev:ts`, then `npx evenhub qr --url https://obelisk.tai
 | Parsing real Jagex, WOM and Wiki responses (fixtures from 2026-12-15) | ✅ unit tests |
 | Every page fits 568 px and ≤ 9 lines (pretext metrics) | ✅ unit tests |
 | Cache TTL, backoff, scope change on a new RSN, persistence | ✅ unit tests |
-| Paging, Slayer −1/undo, saved page, no network without an RSN | ✅ controller test |
+| Paging, saved page, no network without an RSN | ✅ controller test |
 | Proxy routes, validation, caching, 404 passthrough | ✅ unit tests and live curl through `tailscale serve` |
 | Multi-line text container, ● ○ ▲ ▼ glyphs, column alignment | ✅ simulator screenshots |
 | Swipe down/up → SCROLL_BOTTOM/SCROLL_TOP, one event per swipe, on a text container whose content doesn't overflow | ✅ simulator (`/api/input`) |
 | Overview with live data via the proxy, GE prices, settings page rendering | ✅ simulator |
 | Swipes on the **real touchpad and ring** fire SCROLL events (not just internal scrolling) | ❓ hardware. If not, change `app.ts` so tap = next page and long press = refresh. |
-| A double tap doesn't also deliver a single tap first (on the Slayer page it would count a kill before the exit dialog; long press undoes it) | ❓ hardware |
-| Long press arrives as `LONG_PRESS_EVENT` on the text container | ❓ hardware (simulator: sent, not visibly verified) |
+| A double tap doesn't also deliver a single tap first  | ❓ hardware |
 | Does the Even app WebView enforce CORS? (if not, hiscores work directly even off the tailnet) | ❓ hardware |
 | Phone reaches `obelisk…:14443` with Tailscale on (iOS needs HTTPS: done via `tailscale serve`) | ❓ phone |
 | Bridge storage handles the ~140 KB slim item list | ❓ phone (search still works without the cache) |

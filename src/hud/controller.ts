@@ -1,6 +1,5 @@
 import { isNotFound } from '../net.ts'
 import { gePage } from '../pages/ge.ts'
-import { slayerPage } from '../pages/misc.ts'
 import { nextLevelPage, overviewPage } from '../pages/player.ts'
 import type { PageData, PageView } from '../pages/types.ts'
 import { Resource, type KeyValueStore, type Policy } from '../providers/cache.ts'
@@ -236,7 +235,7 @@ export class Controller {
   }
 
   private pageData(now: number): PageData {
-    const { settings, slayer } = this.d.store.data
+    const { settings } = this.d.store.data
     const h = this.hiscores.value
     const w = this.womPlayer.value
     const wAt = w?.data.updatedAt ?? w?.fetchedAt
@@ -257,7 +256,6 @@ export class Controller {
       gainsWeek: this.gainsWeek.value,
       prices: this.prices.value,
       history: this.history.value,
-      slayer,
     }
   }
 
@@ -269,7 +267,6 @@ export class Controller {
       overview: () => overviewPage(data),
       next: () => nextLevelPage(data),
       ge: () => gePage(data, this.geDetail),
-      slayer: () => slayerPage(data),
     }
     let view = byId[id]?.() ?? overviewPage(data)
     if (this.flash && now < this.flash.until) view = { ...view, status: this.flash.text }
@@ -314,7 +311,6 @@ export class Controller {
     const id = this.currentPage()
     const { store } = this.d
     const now = Date.now()
-    if (id === 'slayer') return // nothing to refresh: task and location come from the phone
     if (id === 'ge') {
       const n = store.data.settings.watchlist.length
       if (!n) return

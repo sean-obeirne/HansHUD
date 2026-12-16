@@ -1,7 +1,6 @@
 import type { Cached } from '../providers/cache.ts'
 import type { ItemPrice, PriceHistory } from '../providers/prices.ts'
 import type { Stats } from '../providers/stats.ts'
-import type { SlayerTask } from '../providers/slayer.ts'
 import type { Gains, WomPlayer } from '../providers/wom.ts'
 import type { Settings } from '../settings/model.ts'
 
@@ -24,7 +23,6 @@ export interface PageData {
   gainsWeek?: Cached<Gains>
   prices?: Cached<Record<number, ItemPrice>>
   history?: Cached<Record<number, PriceHistory>>
-  slayer?: SlayerTask
 }
 
 // Column tab stops (px, text width 568).

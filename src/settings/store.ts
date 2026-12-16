@@ -1,20 +1,15 @@
 import type { KeyValueStore } from '../providers/cache.ts'
-import type { SlayerTask } from '../providers/slayer.ts'
 import { normalizeSettings, type Settings } from './model.ts'
 
-const KEYS = { settings: 'rb.settings.v1', slayer: 'rb.slayer.v1', page: 'rb.page.v1' } as const
+const KEYS = { settings: 'rb.settings.v1', page: 'rb.page.v1' } as const
 
 export interface AppData {
   settings: Settings
-  slayer?: SlayerTask
   /** Id of the page last shown on the glasses. */
   page?: string
 }
 
 type Part = keyof AppData
-
-const validSlayer = (s: any): s is SlayerTask =>
-  s && typeof s.task === 'string' && s.task.length > 0
 
 /**
  * Shared state for the HUD (glasses taps) and the settings page (phone),
@@ -40,10 +35,9 @@ export class AppStore {
         return undefined
       }
     }
-    const [settings, slayer, page] = await Promise.all(Object.values(KEYS).map(get))
+    const [settings, page] = await Promise.all(Object.values(KEYS).map(get))
     this.data = {
       settings: normalizeSettings(settings),
-      slayer: validSlayer(slayer) ? { task: slayer.task } : undefined,
       page: typeof page === 'string' ? page : undefined,
     }
   }

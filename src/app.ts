@@ -22,10 +22,8 @@ function seedDemo(store: AppStore) {
   store.update(s => ({
     ...s,
     rsn: DEFAULT_RSN,
-    slayerSpots: { Gargoyles: 'Slayer Tower basement' },
     watchlist: [{ id: 20997, name: 'Twisted bow' }, { id: 4151, name: 'Abyssal whip' }, { id: 257, name: 'Ranarr weed' }, { id: 561, name: 'Nature rune' }, { id: 12934, name: "Zulrah's scales" }],
   }))
-  store.set('slayer', { task: 'Gargoyles' })
   store.set('page', 'overview')
 }
 
